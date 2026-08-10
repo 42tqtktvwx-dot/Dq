@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>BOSS RAID PIXEL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="iPad専用・3D HD-2D風ターン制ボスバトル。1〜4人で厄災竜ヴァルガロスに挑め。">
+<meta name="theme-color" content="#120a20">
+<meta name="color-scheme" content="dark">
+
+<!-- iPad のホーム画面から「アプリらしく」起動するための指定 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOSS RAID">
+<meta name="format-detection" content="telephone=no">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-screen="title">
+
+<!-- ============ 3D ステージ（全画面の背景として常駐） ============ -->
+<div id="stage-wrap">
+  <canvas id="gl"></canvas>
+  <div id="fx-layer"></div>
+  <div id="fx-flash"></div>
+  <div id="fx-banner" class="fx-banner"></div>
+  <div id="vignette"></div>
+</div>
+
+<!-- ============ TITLE ============ -->
+<section id="screen-title" class="screen active">
+  <div class="title-wrap">
+    <h1 class="game-title">
+      <span class="t-line1">BOSS RAID</span>
+      <span class="t-line2">PIXEL</span>
+    </h1>
+    <p class="game-sub">最大4人で挑む　3D HD-2D ターン制ボスバトル</p>
+
+    <div class="title-buttons">
+      <button type="button" id="btn-start" class="big-btn primary">START BATTLE</button>
+      <div class="title-row">
+        <button type="button" id="btn-howto" class="big-btn ghost">あそびかた</button>
+        <button type="button" id="btn-settings" class="big-btn ghost">設定</button>
+      </div>
+    </div>
+
+    <div class="title-diff-wrap">
+      <div class="section-label">難易度</div>
+      <div id="title-difficulty" class="diff-list"></div>
+    </div>
+
+    <div id="title-records" class="records"></div>
+  </div>
+</section>
+
+<!-- ============ PLAYER SELECT ============ -->
+<section id="screen-players" class="screen">
+  <div class="panel-wrap">
+    <h2 class="screen-title">プレイヤー人数</h2>
+    <p class="screen-note">この iPad を何人で囲みますか？　足りない分は CPU が入ります。</p>
+    <div id="player-buttons" class="player-buttons"></div>
+    <div class="bottom-row">
+      <button type="button" id="players-back" class="big-btn ghost">もどる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHARACTER SETUP ============ -->
+<section id="screen-setup" class="screen">
+  <div class="setup-grid">
+    <aside class="setup-left">
+      <h2 class="screen-title small">パーティ編成</h2>
+      <div id="setup-slots" class="setup-slots"></div>
+      <div class="setup-name-row">
+        <label for="setup-name">なまえ</label>
+        <input id="setup-name" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      </div>
+      <div id="setup-controller" class="ctrl-row"></div>
+      <div class="setup-actions">
+        <button type="button" id="setup-random" class="big-btn ghost small">おまかせ編成</button>
+      </div>
+    </aside>
+
+    <main class="setup-mid">
+      <div class="section-label">役職を選ぶ（10種）</div>
+      <div id="setup-jobs" class="job-grid"></div>
+      <div class="setup-hint">
+        <p><b>編成のコツ</b></p>
+        <ul>
+          <li><span class="hk">連携</span>味方が続けて行動すると <b>COMBO</b> が伸び、<b>違う属性</b>でつなぐほど倍率が上がる。属性の幅が広い編成ほど強い。</li>
+          <li><span class="hk">ブレイク</span>盗賊・戦士・騎士・道化師はブレイク値を大きく削り、ボスの<b>大技を阻止</b>できる。</li>
+          <li><span class="hk">生存</span>僧侶（回復）と騎士（かばう）がいると崩れにくい。いない編成は高難度。</li>
+        </ul>
+      </div>
+    </main>
+
+    <aside class="setup-right" data-scroll>
+      <div id="setup-detail" class="job-detail"></div>
+    </aside>
+  </div>
+  <div class="bottom-row setup-bottom">
+    <button type="button" id="setup-back" class="big-btn ghost">もどる</button>
+    <button type="button" id="setup-next" class="big-btn primary">この編成で進む</button>
+  </div>
+</section>
+
+<!-- ============ PARTY CONFIRM ============ -->
+<section id="screen-confirm" class="screen">
+  <div class="panel-wrap wide">
+    <h2 class="screen-title">パーティ確認</h2>
+    <div id="confirm-party" class="confirm-party"></div>
+    <div class="confirm-cols">
+      <div>
+        <div class="section-label">この編成の特徴</div>
+        <ul id="confirm-notes" class="notes"></ul>
+      </div>
+      <div>
+        <div class="section-label">難易度</div>
+        <div id="confirm-difficulty" class="diff-list vertical"></div>
+      </div>
+    </div>
+    <div class="bottom-row">
+      <button type="button" id="confirm-back" class="big-btn ghost">編成を直す</button>
+      <button type="button" id="confirm-fight" class="big-btn danger">戦いを始める</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BATTLE ============ -->
+<section id="screen-battle" class="screen">
+  <div id="battle-ui">
+    <div class="hud-top">
+      <div id="turn-order" class="turn-order"></div>
+      <div id="boss-panel" class="boss-panel"></div>
+      <div class="hud-top-right">
+        <div id="round-badge" class="round-badge">ROUND 1</div>
+        <button type="button" id="battle-menu" class="icon-btn">≡</button>
+      </div>
+    </div>
+
+    <div id="charge-warning" class="charge-warning"></div>
+    <div id="combo-display" class="combo-display"></div>
+
+    <div class="hud-bottom">
+      <div id="log-line" class="log-line"></div>
+      <div id="turn-prompt" class="turn-prompt"></div>
+      <div id="sub-panel" class="sub-panel"></div>
+      <div id="command-panel" class="command-panel"></div>
+      <div id="party-bar" class="party-bar"></div>
+    </div>
+  </div>
+
+  <div id="battle-menu-panel" class="modal">
+    <div class="modal-box">
+      <h3>メニュー</h3>
+      <div class="modal-body" data-scroll>
+        <div class="set-row"><label for="set-bgm">BGM 音量</label><input id="set-bgm" type="range" min="0" max="100"></div>
+        <div class="set-row"><label for="set-sfx">効果音 音量</label><input id="set-sfx" type="range" min="0" max="100"></div>
+        <div class="set-row"><label for="set-shake">画面揺れ</label><input id="set-shake" type="checkbox"></div>
+        <div class="set-row"><label for="set-speed">演出スピード</label>
+          <select id="set-speed">
+            <option value="0.85">ゆっくり</option>
+            <option value="1">ふつう</option>
+            <option value="1.3">はやい</option>
+            <option value="1.7">とてもはやい</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="bmenu-retire" class="big-btn ghost small">中断してタイトルへ</button>
+        <button type="button" id="bmenu-resume" class="big-btn primary small">戦闘に戻る</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="screen-result" class="screen">
+  <div class="panel-wrap wide" data-scroll>
+    <h2 id="result-title" class="result-title">VICTORY</h2>
+    <p id="result-sub" class="result-sub"></p>
+    <div class="result-main">
+      <div id="result-score" class="result-score"></div>
+      <div id="result-stats" class="result-stats"></div>
+    </div>
+    <div id="result-members" class="result-members"></div>
+    <div id="result-unlock" class="result-unlock"></div>
+    <div class="section-label">次はこうしてみよう</div>
+    <ul id="result-advice" class="notes"></ul>
+    <div class="bottom-row">
+      <button type="button" id="result-title-btn" class="big-btn ghost">タイトルへ</button>
+      <button type="button" id="result-party" class="big-btn ghost">編成を変える</button>
+      <button type="button" id="result-again" class="big-btn primary">もう一度戦う</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 補助レイヤ ============ -->
+<div id="howto" class="modal">
+  <div class="modal-box wide">
+    <h3>あそびかた</h3>
+    <div class="modal-body" data-scroll>
+      <ol class="howto-list">
+        <li><b>タップだけで遊べます。</b>画面下の大きなボタンを押すだけ。</li>
+        <li><b>ターン制です。</b>味方 4 人が素早さ順に 1 回ずつ行動したあと、ボスが動きます。</li>
+        <li><b>連携（COMBO）を狙おう。</b>味方が続けて行動するとコンボが伸び、<b>違う属性</b>で繋ぐほどダメージ倍率が上がります。×4 で全員の追撃「PARTY LINK」が発動！</li>
+        <li><b>弱点を突こう。</b>ボスには弱点属性が 2 つ（うち 1 つは隠れています）。弓使いの「看破の矢」で暴けます。<b>同じ属性ばかり使うとボスが慣れて軽減されます。</b></li>
+        <li><b>BREAK を狙おう。</b>攻撃するとボスのブレイクゲージが溜まります。満タンにすると <b>大技を阻止</b> でき、1 ターン行動不能＋被ダメージ大幅アップ。</li>
+        <li><b>⚠ WARNING が出たら要注意。</b>次のターンに大技が来ます。防御・回復・バリア、あるいは <b>ブレイクで阻止</b> しましょう。</li>
+        <li><b>必殺技</b>はゲージが 100% になると使えます。ブレイク中に叩き込むのが最も効率的。</li>
+        <li>ボスは <b>フェーズ</b> ごとに戦い方を変えてきます（70% / 40% / 15%）。</li>
+      </ol>
+    </div>
+    <div class="modal-actions"><button type="button" id="howto-close" class="big-btn primary small">とじる</button></div>
+  </div>
+</div>
+
+<div id="settings" class="modal">
+  <div class="modal-box">
+    <h3>設定</h3>
+    <div class="modal-body" data-scroll>
+      <div class="set-row"><label>BGM 音量</label><input class="set-mirror" data-for="set-bgm" type="range" min="0" max="100" disabled hidden></div>
+      <p class="set-note">※ 設定は戦闘中のメニュー（画面右上の ≡）からも変更できます。</p>
+      <div class="set-row"><button type="button" id="set-reset" class="big-btn ghost small">セーブデータを消去</button></div>
+    </div>
+    <div class="modal-actions"><button type="button" id="settings-close" class="big-btn primary small">とじる</button></div>
+  </div>
+</div>
+
+<div id="rotate-hint" class="rotate-hint">
+  <div class="rotate-inner">
+    <div class="rotate-icon">⟳</div>
+    <p>iPad を<b>横向き</b>にしてください</p>
+  </div>
+</div>
+
+<div id="loading" class="loading">
+  <div class="loading-inner">
+    <div class="loading-title">BOSS RAID PIXEL</div>
+    <div class="loading-bar"><i></i></div>
+    <div class="loading-note">読み込み中…</div>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
