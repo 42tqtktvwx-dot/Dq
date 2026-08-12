@@ -847,3 +847,6 @@ ul, ol { list-style: none; }
 }
 .jcard { min-height: 88px; }
 .jd-body { display: contents; }
+
+/* 対象選択中はコマンドを暗くして触れないようにする */
+.command-panel.locked { opacity: 0.3; pointer-events: none; filter: saturate(0.4); }

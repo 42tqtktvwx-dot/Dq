@@ -355,7 +355,8 @@ export class UI {
 
   _onCommand(id) {
     const m = this._activeMember;
-    if (!m || !this._resolver) return;
+    // 対象選択中はコマンドを受け付けない（誤タップで意図しない行動が確定するのを防ぐ）
+    if (!m || !this._resolver || this._mode !== 'command') return;
     switch (id) {
       case 'attack':
         this._resolve({ type: 'attack' });
@@ -465,6 +466,7 @@ export class UI {
     this._validTargets = valid;
     for (const c of this.cards) c.root.classList.toggle('targetable', valid.includes(c.member));
     this.root.classList.add('targeting');
+    this.cmdPanel.classList.add('locked');
     this.promptEl.innerHTML = `<span class="prompt-msg">対象をタップ（キャラクターでも下のカードでもOK）</span><button type="button" class="prompt-cancel">やめる</button>`;
     this.promptEl.classList.add('show');
     const cancel = this.promptEl.querySelector('.prompt-cancel');
@@ -478,6 +480,7 @@ export class UI {
 
   _clearTargeting() {
     this.root.classList.remove('targeting');
+    this.cmdPanel.classList.remove('locked');
     for (const c of this.cards) c.root.classList.remove('targetable');
     this._validTargets = null;
   }
